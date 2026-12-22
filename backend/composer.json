@@ -90,7 +90,7 @@
             "bin/console --env=test doctrine:database:create --if-not-exists",
             "bin/console --env=test doctrine:migrations:migrate --no-interaction"
         ],
-        "test": "phpunit"
+        "test": "@php -d memory_limit=512M vendor/bin/phpunit"
     },
     "conflict": {
         "symfony/symfony": "*"
