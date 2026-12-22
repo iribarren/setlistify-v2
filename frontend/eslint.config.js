@@ -41,4 +41,10 @@ module.exports = [
       "no-restricted-syntax": "off",
     },
   },
+  {
+    // The setup file runs inside Jest but lives outside __tests__/, so the `jest` global has to
+    // be declared for it.
+    files: ["jest.setup.js"],
+    languageOptions: { globals: { jest: "readonly" } },
+  },
 ];
