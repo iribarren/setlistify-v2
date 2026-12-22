@@ -199,6 +199,7 @@ final class PlaylistPipelineIdempotentRetryTest extends PlaylistPipelineTestCase
     {
         self::getContainer()->get(\App\Service\Playlist\Stage\PreflightStage::class)->run($job);
         $playlist = self::getContainer()->get(\App\Service\Playlist\Stage\SetlistSelectionStage::class)->run($job);
+        self::assertNotNull($playlist);
         self::getContainer()->get(JobStateMachine::class)->enterMatching($job);
         $provider = self::getContainer()->get(\App\Service\Streaming\StreamingProviderLocator::class)->get($job->getProviderKey());
         $tokens = self::getContainer()->get(\App\Service\Streaming\Link\StreamingTokenManager::class)->usableTokens($job->getStreamingAccount());

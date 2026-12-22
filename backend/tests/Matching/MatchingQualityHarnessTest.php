@@ -77,6 +77,17 @@ use PHPUnit\Framework\Attributes\Group;
  *  6. Regenerate `tests/Fixtures/matching/manifest.sha256` (see `MatchingFixtureFreezeTest`'s
  *     docblock) and commit fixtures + checksum in one PR, with NO algorithm change alongside it
  *     (D-122's freeze rule) — record the resulting numbers in spec 12 §9/§3 in the SAME PR.
+ *
+ * Shapes of `manifest.yaml` and of the captured catalog responses.
+ *
+ * @phpstan-type NonSongEntry array{id: string, band: string, title: string, isTape?: bool, isSetBoundary: bool, expectedSkipped: bool, reason?: string}
+ * @phpstan-type MedleyEntry array{id: string, title: string, expectedSegments: list<string>, reason?: string}
+ * @phpstan-type NormalizationEntry array{id: string, title: string, expectedComparisonCore: string, expectedTokens: list<string>, reason?: string}
+ * @phpstan-type ExpectedMatch array{outcome: string, trackId?: string|null}
+ * @phpstan-type CatalogSong array{title: string, coverOfName?: string|null, isTape?: bool, isSetBoundary?: bool, searchResponseFixture?: string, expected: ExpectedMatch}
+ * @phpstan-type CatalogSetlist array{id: string, provider: string, band: string, songs: list<CatalogSong>}
+ * @phpstan-type CandidateRow array{providerTrackId: string, title: string, artist: string, album?: string|null, durationMs?: int, isLive?: bool, isCover?: bool, confidence?: float, artistAuthority?: string|null, albumType?: string|null, popularity?: float|null, isrc?: string|null, providerRank?: int}
+ * @phpstan-type ProviderMetrics array{autoAcceptPrecision: float|int, coverage: float|int, silentErrorRate: float|int, nonSongPrecision: float|int, songs: list<array<string, mixed>>}
  */
 #[Group('matching-quality')]
 final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
@@ -178,7 +189,6 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
         $splitter = self::getContainer()->get(MedleySplitter::class);
 
         foreach ($entries as $entry) {
-            /** @var list<string> $expected */
             $expected = $entry['expectedSegments'];
             $actual = $splitter->split((string) $entry['title']);
 
@@ -226,7 +236,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
      */
     public function testAutoAcceptPrecisionCoverageAndSilentErrorRateGate(): void
     {
-        /** @var list<array<string, mixed>> $catalogEntries */
+        /** @var list<CatalogSetlist> $catalogEntries */
         $catalogEntries = $this->manifest['catalog'] ?? [];
 
         if ([] === $catalogEntries) {
@@ -271,7 +281,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
      */
     public function testWritesMachineReadableQualityReport(): void
     {
-        /** @var list<array<string, mixed>> $catalogEntries */
+        /** @var list<CatalogSetlist> $catalogEntries */
         $catalogEntries = $this->manifest['catalog'] ?? [];
 
         $report = [] === $catalogEntries
@@ -301,9 +311,9 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
     // -------------------------------------------------------------------------------------------
 
     /**
-     * @param list<array<string, mixed>> $catalogEntries
+     * @param list<CatalogSetlist> $catalogEntries
      *
-     * @return array<string, mixed>
+     * @return array{catalog: array{armed: bool, byProvider: array<string, ProviderMetrics>}}
      */
     private function runCatalogFixtures(array $catalogEntries): array
     {
@@ -327,7 +337,6 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
             $band = $this->catalogBands[$bandName] ??= $this->persistBand($bandName);
             $setlist = $this->persistSetlist($band, self::shortFixtureId((string) $setlistEntry['id']));
 
-            /** @var list<array<string, mixed>> $songs */
             $songs = $setlistEntry['songs'];
             foreach ($songs as $position => $songFixture) {
                 $song = $this->persistSong(
@@ -343,7 +352,6 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
 
                 $results = $this->matcher()->match($song, (string) $setlistEntry['band'], (bool) ($songFixture['isSetBoundary'] ?? false), $provider, $this->tokens);
 
-                /** @var array<string, mixed> $expected */
                 $expected = $songFixture['expected'];
                 $expectedOutcome = (string) $expected['outcome'];
 
@@ -375,7 +383,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
 
     /**
      * @param array{autoAcceptCorrect: int, autoAcceptTotal: int, coverageCorrect: int, matchable: int, wrongAutoAccept: int, skipCorrect: int, skipTotal: int, songs: list<array<string, mixed>>} $totals
-     * @param array<string, mixed>                                                                                                                                                                 $expected
+     * @param ExpectedMatch                                                                                                                                                                        $expected
      */
     private function accumulateCatalogMetrics(array &$totals, MatchResult $result, array $expected, string $expectedOutcome, string $title): void
     {
@@ -430,7 +438,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
         $path = MatchingFixtureManifest::catalogDir().'/'.$relativePath;
         \assert(is_file($path), \sprintf('missing catalog fixture: %s', $path));
 
-        /** @var list<array<string, mixed>> $decoded */
+        /** @var list<CandidateRow> $decoded */
         $decoded = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
 
         return array_map(self::catalogFixtureToTrackCandidate(...), $decoded);
@@ -440,7 +448,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
      * The exact field mapping a capture pass's provider search response JSON must follow — one
      * object per candidate, matching `TrackCandidate`'s constructor.
      *
-     * @param array<string, mixed> $row
+     * @param CandidateRow $row
      */
     private static function catalogFixtureToTrackCandidate(array $row): TrackCandidate
     {
@@ -492,14 +500,14 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
     /**
      * @param array<string, mixed> $manifest
      *
-     * @return list<array<string, mixed>>
+     * @return ($key is 'medley' ? list<MedleyEntry> : ($key is 'normalization' ? list<NormalizationEntry> : list<NonSongEntry>))
      */
     private static function structuralEntries(array $manifest, string $key): array
     {
         /** @var array<string, mixed> $structural */
         $structural = $manifest['structural'] ?? [];
 
-        /** @var list<array<string, mixed>> $entries */
+        /** @var list<NonSongEntry>|list<MedleyEntry>|list<NormalizationEntry> $entries */
         $entries = $structural[$key] ?? [];
 
         return $entries;

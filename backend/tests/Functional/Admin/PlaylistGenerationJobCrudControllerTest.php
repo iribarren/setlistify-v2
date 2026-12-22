@@ -106,7 +106,6 @@ final class PlaylistGenerationJobCrudControllerTest extends AdminWebTestCase
     private function createJobWithPlaylist(): array
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        \assert($em instanceof EntityManagerInterface);
         $now = new \DateTimeImmutable();
         $unique = uniqid('admin-job-', true);
 
