@@ -65,8 +65,10 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      # CI-only, obviously-fake values — the same shape as backend/.env.example, never a real
-      # secret (docs/env-vars.md rule zero; D-2).
+      # CI-only, obviously-fake values, never a real secret (docs/env-vars.md rule zero; D-2).
+      # Only what differs on the runner, or what a step below needs by name, is listed here:
+      # every other variable comes from backend/.env.example ("Load the environment" below),
+      # and a value set here wins over the one in that file.
       APP_ENV: dev
       APP_SECRET: ci-only-dummy-secret-never-a-real-value
       DATABASE_URL: postgresql://setlistify:changeme@127.0.0.1:5432/setlistify?serverVersion=17&charset=utf8
@@ -88,6 +90,8 @@ jobs:
       MAILER_FROM_ADDRESS: no-reply@setlistify.test
       WEB_APP_URL: http://localhost:8081
       LOCK_DSN: flock
+      # The runner reaches Redis on localhost, not through the compose network's `redis` host.
+      MESSENGER_TRANSPORT_DSN: redis://127.0.0.1:6379/messages
       # Backoffice foundation (docs/specs/2026-08-21-backoffice-foundation.md) — CI-only dummy
       # values, never a real secret.
       ADMIN_PATH_PREFIX: /admin
@@ -96,6 +100,22 @@ jobs:
       ADMIN_TOTP_ENCRYPTION_KEY: "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo="
     steps:
       - uses: actions/checkout@v4
+
+      # Dotenv is disabled (composer.json, extra.runtime), so the backend reads only the process
+      # environment. backend/.env.example is the one committed list of every variable it needs,
+      # so this job takes its environment from there instead of repeating the list: a variable
+      # added by a feature reaches CI with no edit here. Compose parses the file, exactly as it
+      # does for the dev stack, and doubles each literal `$` in its output, hence the gsub.
+      # A variable the job already defines (the `env` block above) is left alone.
+      - name: Load the environment from backend/.env.example
+        run: |
+          cp backend/.env.example backend/.env.local
+          docker compose config --format json \
+            | jq -r '.services.backend.environment
+                     | to_entries[]
+                     | select(.value != null and $ENV[.key] == null)
+                     | "\(.key)<<__ENV__\n\(.value | gsub("\\$\\$"; "$"))\n__ENV__"' \
+            >> "$GITHUB_ENV"
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -225,35 +245,48 @@ jobs:
         run: |
           cp backend/.env.example backend/.env.local
           cp frontend/.env.example frontend/.env.local
+          # The containers write to the bind-mounted ./backend, so they must run as the user
+          # that owns the checkout (docs/env-vars.md, "Local container identity").
+          printf 'APP_UID=%s\nAPP_GID=%s\n' "$(id -u)" "$(id -g)" >> .env
 
       - name: Build images
         run: docker compose build
 
-      - name: Bring the stack up
-        run: docker compose up -d
+      # compose.yaml mounts ./backend over /app, which hides the vendor/ baked into the image.
+      # Installing it is the first step of a fresh clone too (README.md).
+      - name: Install backend dependencies
+        run: docker compose run --rm --no-deps backend composer install --no-interaction --prefer-dist
 
-      - name: Wait for postgres, redis and backend to report healthy
+      # --wait returns once every service is running, and healthy where it has a healthcheck
+      # (the worker has none). It fails if a service turns unhealthy or exits.
+      - name: Bring the stack up and wait for it
+        run: docker compose up -d --wait --wait-timeout 120
+
+      # A worker that crashes is restarted at once and still reads as "running", so --wait
+      # alone would not notice it: give it a moment, then check nothing restarted.
+      - name: Check that no container is restarting
         run: |
-          deadline=$((SECONDS + 90))
-          while true; do
-            unhealthy=$(docker compose ps --format '{{.Name}} {{.Health}}' | grep -v -c 'healthy' || true)
-            if [ "$unhealthy" -eq 0 ]; then
-              echo "All services healthy."
-              docker compose ps
-              exit 0
+          sleep 10
+          docker compose ps --all
+          failed=0
+          for id in $(docker compose ps --all --quiet); do
+            read -r name state restarts < <(docker inspect --format '{{.Name}} {{.State.Status}} {{.RestartCount}}' "$id")
+            if [ "$state" != "running" ] || [ "$restarts" != "0" ]; then
+              echo "::error::${name#/} is $state after $restarts restart(s)"
+              failed=1
             fi
-            if [ "$SECONDS" -ge "$deadline" ]; then
-              echo "Timed out waiting for services to become healthy." >&2
-              docker compose ps
-              docker compose logs
-              exit 1
-            fi
-            sleep 3
           done
+          exit "$failed"
 
       - name: Probe backend health endpoint
         run: |
           curl --fail --retry 5 --retry-delay 2 http://localhost:8000/api/health
+
+      - name: Show the logs of a failed run
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 80
 
       - name: Tear down
         if: always()
