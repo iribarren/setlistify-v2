@@ -63,7 +63,7 @@ final class PlaylistGenerationJobRepository extends ServiceEntityRepository
      */
     public function findResumableBlocked(\DateTimeImmutable $now, int $limit = 100): array
     {
-        /** @var list<PlaylistGenerationJob> */
+        /* @var list<PlaylistGenerationJob> */
         return $this->createQueryBuilder('j')
             ->andWhere('j.state = :state')
             ->andWhere('j.resumableAfter IS NOT NULL')
@@ -82,7 +82,7 @@ final class PlaylistGenerationJobRepository extends ServiceEntityRepository
      */
     public function findExpiredSuspended(\DateTimeImmutable $now, int $limit = 200): array
     {
-        /** @var list<PlaylistGenerationJob> */
+        /* @var list<PlaylistGenerationJob> */
         return $this->createQueryBuilder('j')
             ->andWhere('j.state IN (:states)')
             ->andWhere('j.expiresAt IS NOT NULL')

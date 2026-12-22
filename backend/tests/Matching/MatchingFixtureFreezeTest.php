@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Enforces D-122's freeze rule: "a pull request may not both add fixtures and change the algorithm
- * in the same pull request, because that makes the before/after incomparable."
+ * in the same pull request, because that makes the before/after incomparable.".
  *
  * This test does not know whether a diff touched the algorithm — it cannot, from inside a fixture's
  * own checksum. What it CAN do, and does, is make an unannounced fixture edit impossible to miss: it

@@ -131,7 +131,7 @@ final class TwoFactorEnrollmentController extends AbstractController
         $hasher = $this->passwordHasherFactory->getPasswordHasher(User::class);
 
         $user->setTotpSecretCipher($this->encryptor->encrypt($secret));
-        /** @var list<string> $backupCodes */
+        /* @var list<string> $backupCodes */
         $user->setBackupCodesHashed(array_map(
             static fn (string $code): string => $hasher->hash($code),
             $backupCodes,

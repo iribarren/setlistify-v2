@@ -14,9 +14,9 @@ use App\Service\Playlist\Model\ResultKind;
 final readonly class PlaylistOutput
 {
     /**
-     * @param list<ReportEntryOutput>    $report
-     * @param list<PlaylistTrackOutput>  $tracks
-     * @param list<SourceSetlistOutput>  $sourceSetlists
+     * @param list<ReportEntryOutput>   $report
+     * @param list<PlaylistTrackOutput> $tracks
+     * @param list<SourceSetlistOutput> $sourceSetlists
      */
     public function __construct(
         public int $id,

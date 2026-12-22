@@ -375,7 +375,7 @@ final class MatchingQualityHarnessTest extends MatchingIntegrationTestCase
 
     /**
      * @param array{autoAcceptCorrect: int, autoAcceptTotal: int, coverageCorrect: int, matchable: int, wrongAutoAccept: int, skipCorrect: int, skipTotal: int, songs: list<array<string, mixed>>} $totals
-     * @param array<string, mixed>                                                                                                                                                               $expected
+     * @param array<string, mixed>                                                                                                                                                                 $expected
      */
     private function accumulateCatalogMetrics(array &$totals, MatchResult $result, array $expected, string $expectedOutcome, string $title): void
     {
