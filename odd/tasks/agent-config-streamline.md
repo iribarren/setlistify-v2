@@ -16,7 +16,7 @@
 - [x] T2 Six commands became skills with the same names. `/pr` runs only when the user types it, and its template no longer adds an attribution line. `setup-claude` and `add-tool` belonged to the old installer and are gone, with its manifest.
 - [x] T3 The four agents lost the memory instructions pasted into each (about 135 lines apiece).
 - [x] T4 `.claude/settings.json`: 38 allow rules removed (no effect in bypass mode), the Stop hook removed, and the edit reminder replaced by `doc-guard.sh`, which speaks only for API resources, environment files, external-API code and infrastructure files.
-- [x] T5 `.claude/agent-memory/` (47 files) untracked and ignored. The files stay on disk.
+- [x] T5 `.claude/agent-memory/` (47 files) untracked and ignored. Git removes the files from a checkout when this branch is merged into it; a copy is in `~/.claude/backups/pre-streamline-2026-12-22/setlistify-v2-agent-memory/`.
 
 ## Checks
 
