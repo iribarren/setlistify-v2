@@ -117,6 +117,11 @@ jobs:
                      | "\(.key)<<__ENV__\n\(.value | gsub("\\$\\$"; "$"))\n__ENV__"' \
             >> "$GITHUB_ENV"
 
+      # Tests and example values name the compose services (`redis`, `postgres`). On the runner
+      # those services are published on localhost, so the names have to resolve there.
+      - name: Resolve the compose service names on the runner
+        run: echo "127.0.0.1 postgres redis mailpit" | sudo tee -a /etc/hosts
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
