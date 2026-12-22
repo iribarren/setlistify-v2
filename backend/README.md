@@ -7,7 +7,7 @@ See the root [`README.md`](../README.md) for bringing the whole stack up, and
 `docs/architecture.md` for the system design. This file covers backend-specific commands only.
 
 **Every command below runs inside the container** (`docker compose exec backend ...`), per the
-Execution Policy in the root `CLAUDE.md`. None of it needs PHP, Composer or an extension installed
+Execution Policy in the root `AGENTS.md`. None of it needs PHP, Composer or an extension installed
 on the host.
 
 ## First run
@@ -47,7 +47,7 @@ docker compose exec backend bin/console doctrine:migrations:migrate --no-interac
 
 The OpenAPI document is also fetchable live at `GET /api/docs.jsonopenapi`, and its rendered UI at
 `GET /api/docs`. **The generated OpenAPI document is the single source of truth for endpoints** —
-this README does not list them (`CLAUDE.md`, API Contract).
+this README does not list them (`AGENTS.md`, API Contract).
 
 ## Migrations: the only way schema changes
 

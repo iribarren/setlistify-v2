@@ -37,6 +37,6 @@ transaction. `GenerationEstimator` turns that into `estimatedSecondsRemaining`.
 `SubstantialSetlistSelector` picks "most recent substantial" (D-132). `Naming/PlaylistNamer` derives
 the playlist's name and description from the concert alone.
 
-**Rule to remember:** playlist generation degrades, it does not fail (`CLAUDE.md`). Only three
+**Rule to remember:** playlist generation degrades, it does not fail (`AGENTS.md`). Only three
 routes ever reach `failed` (F-14, F-15, block-cycle exhaustion) — "some songs were missing" is never
 one of them.

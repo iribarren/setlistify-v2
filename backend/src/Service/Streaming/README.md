@@ -9,7 +9,7 @@ link/refresh lifecycle (`Link/`) all live directly under this directory — none
 a provider.
 
 **Rule:** only `Service/Streaming/<Provider>/` knows a provider exists. Everything upstream sees the
-interface (`docs/architecture.md` §4, `CLAUDE.md` — "the streaming port is the only way to reach a
+interface (`docs/architecture.md` §4, `AGENTS.md` — "the streaming port is the only way to reach a
 provider"). No `Spotify`, `YouTube` or `Apple` symbol may appear outside its own adapter directory —
 enforced structurally by `App\Tests\Unit\Service\Streaming\SpotifySymbolIsolationTest` (D-82,
 AC-9.4), not just this convention.
