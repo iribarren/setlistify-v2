@@ -152,8 +152,10 @@ final class TrackResolutionStore
             return null;
         }
 
-        /* @var array<string, mixed> $decoded */
-        return ResolvedTrack::fromArray($decoded);
+        /** @var array<string, mixed> $data */
+        $data = $decoded;
+
+        return ResolvedTrack::fromArray($data);
     }
 
     private function writeRedis(string $cacheKey, ResolvedTrack $resolved): void
