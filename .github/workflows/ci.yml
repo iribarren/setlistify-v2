@@ -286,6 +286,12 @@ jobs:
         if: failure()
         run: |
           docker compose ps --all
+          # The last healthcheck attempts with curl's own message, then one unhurried request
+          # and the application log: together they tell a slow start from a broken one.
+          docker inspect --format '{{json .State.Health}}' "$(docker compose ps --all --quiet backend)" | jq . || true
+          docker compose exec -T backend curl --silent --show-error --include --max-time 60 \
+            http://localhost:8080/api/health | head -c 3000 || true
+          docker compose exec -T backend sh -c 'tail -n 40 var/log/dev.log' || true
           docker compose logs --tail 80
 
       - name: Tear down
