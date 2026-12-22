@@ -1,6 +1,10 @@
+---
+name: feature
+description: "Start the new feature workflow: spec, approval, branch, implementation with its tests."
+---
 Start the new feature workflow for: $ARGUMENTS
 
-Follow the Mandatory Workflow for new features defined in CLAUDE.md:
+Follow the Mandatory Workflow for new features in `AGENTS.md`:
 
 1. Delegate to the `project-manager-docs` agent to create a feature specification document at `docs/specs/YYYY-MM-DD-feature-name.md` (use today's date, convert the feature name to kebab-case)
 2. Present the spec to the user and wait for explicit approval before proceeding

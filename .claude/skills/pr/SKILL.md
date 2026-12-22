@@ -1,3 +1,8 @@
+---
+name: pr
+description: "Open a pull request from the current branch to master."
+disable-model-invocation: true
+---
 Create a Pull Request from the current branch to master.
 
 Steps:
@@ -30,8 +35,6 @@ Steps:
 ## Test plan
 - [ ] <test step 1>
 - [ ] <test step 2>
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
 7. Output the PR URL when done.

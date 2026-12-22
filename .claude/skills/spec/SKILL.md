@@ -1,3 +1,7 @@
+---
+name: spec
+description: "Write a feature specification in docs/specs/ and stop: no branch, no code."
+---
 Generate a feature specification for: $ARGUMENTS
 
 This is the "specification only" workflow — it produces the spec and stops. It does NOT create a

@@ -1,7 +1,11 @@
+---
+name: doc-check
+description: "Compare the branch with the documentation checklist and report what is missing. Changes nothing."
+---
 Check that mandatory documentation was updated for the changes on this branch.
 
 Run this before committing / opening a PR. It verifies the "Documentation Update" checklist from
-CLAUDE.md against the actual diff and reports what is missing — it does not commit anything.
+`AGENTS.md` against the actual diff and reports what is missing — it does not commit anything.
 
 Steps:
 
@@ -13,12 +17,12 @@ Steps:
      The generated API doc is the source of truth; the README must NOT list endpoints.
    - **Setup / commands / ports / services changed?** → root `README.md` and any `compose*.yaml`
      docs updated.
-   - **Frontend stack or structure changed?** → frontend `README.md` / `CLAUDE.md` updated.
+   - **Frontend stack or structure changed?** → frontend `README.md` / `AGENTS.md` updated.
    - **New environment variable?** → documented in the env-vars reference (e.g.
      `docs/env-vars*.md`).
    - **Deployment / infrastructure changed?** → deployment docs updated.
    - **New sub-project / package?** → added to the project overview table in `README.md` /
-     `CLAUDE.md`.
+     `AGENTS.md`.
 3. Review `docs/TODO.md` against the branch's diff and the work just done. It tracks deferred items
    and things only the project owner can provide (credentials/API keys, manual verification that
    needed real accounts/devices/live services not available in this environment, follow-up work
