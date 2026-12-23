@@ -21,9 +21,13 @@
   - ESLint: `jest` undefined in `frontend/jest.setup.js`; the global is now declared for that file.
   - Jest: `useReviewPromptCard.test.tsx` used the fixed date 2026-08-20 against a 30-day window, so it failed from late September on. The date is now relative to today.
   - `composer test` could not pass in the dev container: the suite peaks at 165 MB and PHP's limit there is 128 MB. The script now runs PHPUnit with 512 MB.
-- [ ] T5 CI green on GitHub.
+- [x] T5 CI green on GitHub: run 51203856678 on `22befd1`, all four jobs. Getting there showed four more causes, none visible locally:
+  - **phpredis 6.4.0** was published while this work ran and does not compile in the image (`Cannot find php_phpser_api.h`). The Dockerfile now pins `redis-6.3.0`, the version the local image already had.
+  - **Tests name the compose host `redis`** (`connect('redis', 6379)` in three files). The backend job now maps `postgres`, `redis` and `mailpit` to localhost on the runner.
+  - **A "broken Redis" that was not broken on the runner.** A `\Redis` that was never connected falls back to 127.0.0.1:6379, which is a live Redis there, so `SetlistFmBudgetTest::testFailsClosedWhenRedisIsUnavailable` failed and `ProviderRegistryTest` tested the wrong path. Both now bind the client to a closed port.
+  - **`LOCK_DSN` was in no example file and in no document**, though the backend reads it on every request: the stack answered 500 to its own health check. The line is in `backend/.env.example` now (added with the owner's approval), with a row in `docs/env-vars.md`. The drift script gained a second rule that would have caught it: every variable the backend reads must be in `backend/.env.example`.
 
-## Checks (local, 2026-12-23)
+## Checks (local, 2026-12-22 and 23)
 
 - `./scripts/check-env-vars-drift.sh`: OK, exit 0.
 - `docker compose exec -T backend composer lint`: CS-Fixer 0 of 539 files, PHPStan no errors, exit 0.
@@ -35,5 +39,8 @@
 
 ## Open
 
+- `LOCK_DSN=flock` keeps its locks inside one container, so in the compose stack the backend and the two workers do not exclude each other. A Redis DSN would. The comment above the line in `backend/.env.example` says "flock is enough on one host", which is too generous: it is the owner's to reword.
+- The backend job's `setup-php` step installs whatever phpredis its package source ships; only the Dockerfile is pinned.
+- The agent-configuration pull request (#28) turns green once this one is merged and `master` is merged into it.
 - `SetlistRefreshAction.test.tsx` may be flaky.
 - 38 ESLint warnings, mostly import order in tests.
