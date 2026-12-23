@@ -16,7 +16,7 @@
 - [x] T2 Six commands became skills with the same names. `/pr` runs only when the user types it, and its template no longer adds an attribution line. `setup-claude` and `add-tool` belonged to the old installer and are gone, with its manifest.
 - [x] T3 The four agents lost the memory instructions pasted into each (about 135 lines apiece).
 - [x] T4 `.claude/settings.json`: 38 allow rules removed (no effect in bypass mode), the Stop hook removed, and the edit reminder replaced by `doc-guard.sh`, which speaks only for API resources, environment files, external-API code and infrastructure files.
-- [x] T5 `.claude/agent-memory/` (47 files) untracked and ignored. Git removes the files from a checkout when this branch is merged into it; a copy is in `~/.claude/backups/pre-streamline-2026-12-22/setlistify-v2-agent-memory/`.
+- [x] T5 `.claude/agent-memory/` (47 files) untracked and ignored. Git removes the files from a checkout when it moves to a commit that no longer tracks them; a copy is in `~/.claude/backups/pre-streamline-2026-12-22/setlistify-v2-agent-memory/`.
 
 ## Checks
 
@@ -27,8 +27,7 @@
 
 ## Follow-ups, none started
 
-- **CI has failed on `master` since 2026-08-27** (head `ff0e626`), in three jobs: `compose-build-and-healthy` (services never report healthy), `secret-scan` (the env-vars drift step) and `backend` (cache warm-up). It predates this branch.
-- **`./scripts/check-env-vars-drift.sh` exits 1 locally** with `APP_GID`, `APP_UID`, `EACCES` and `HEAD`. The last two are not variables: the script reads every upper-case word in backticks as one. The first two live in the root `.env.example`, which it does not read.
+- ~~CI red on `master` since 2026-08-27, and the env-vars drift script failing.~~ Fixed by pull request #29, merged on 2026-12-23; `master` is merged into this branch. See `odd/tasks/ci-red-on-master.md`.
 - **No licence file** in a public repository.
 - The memory files remain in the git history. The scan found no credential, so the history was left alone.
 - `docs/external-apis.md` still lists the commercial-use conversation with setlist.fm as outstanding. It matters only if the tier changes.
