@@ -44,7 +44,7 @@ fi
 # On the main branch: allow config/docs/infra files, block everything else.
 case "$FILE_PATH" in
   *.md)
-    # Markdown (README, CLAUDE.md, docs/specs, notes) is documentation — allow.
+    # Markdown (README, AGENTS.md, docs/specs, notes) is documentation — allow.
     exit 0
     ;;
   */.claude/*|*/docs/*|*.env|*.env.*|*.gitignore|*.gitkeep|*.gitattributes|*.editorconfig)

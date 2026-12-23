@@ -22,6 +22,6 @@ blocks. `Cache\TrackResolutionStore` is the Redis-over-PostgreSQL resolution cac
 reusable across every user, deliberately excluding `market`/region from its key, because which
 recording a title resolves to does not depend on where the asker stands.
 
-**Rule to remember:** playlist generation degrades, it does not fail (`CLAUDE.md`). Missing
+**Rule to remember:** playlist generation degrades, it does not fail (`AGENTS.md`). Missing
 setlists, unmatched songs and ambiguous versions are the normal case — every song gets an honest
 outcome (`matched` / `matched_low_confidence` / `not_found` / `skipped`), never a silent drop.

@@ -39,3 +39,8 @@ frontend/.expo-shared/
 
 # Local overrides
 compose.override.yaml
+
+# Agent state: per developer and per tool, not shared knowledge
+.claude/agent-memory/
+.claude/settings.local.json
+.atl/

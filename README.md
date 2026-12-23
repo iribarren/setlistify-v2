@@ -82,7 +82,7 @@ them through `docker compose exec`, or add a port mapping in a local, gitignored
 `compose.override.yaml` if you need a GUI client.
 
 The OpenAPI document, generated from the API Platform resources, is the single source of truth for
-endpoints — this README intentionally lists none beyond the URLs above; see `CLAUDE.md`, API
+endpoints — this README intentionally lists none beyond the URLs above; see `AGENTS.md`, API
 Contract, and `backend/README.md` for the backend command set.
 
 ## Backoffice
@@ -158,7 +158,7 @@ Testing on a physical device? `localhost` resolves to the device itself, not you
 `EXPO_PUBLIC_API_URL` in `frontend/.env.local` to your machine's LAN IP instead
 (e.g. `http://192.168.1.23:8000`).
 
-**After any backend API change**, regenerate the typed client in the same branch (`CLAUDE.md`, API
+**After any backend API change**, regenerate the typed client in the same branch (`AGENTS.md`, API
 Contract):
 
 ```bash

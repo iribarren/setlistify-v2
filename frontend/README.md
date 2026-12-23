@@ -26,7 +26,7 @@ Run from `frontend/`:
 | `npm run generate:api:live` | Same, but fetches the schema from a running backend's `GET /api/docs.jsonopenapi` instead |
 
 All of the above run inside this directory — nothing here runs in a scratch directory or outside
-the repo (Execution Policy, root `CLAUDE.md`).
+the repo (Execution Policy, root `AGENTS.md`).
 
 ## The API client is generated — never hand-written
 
@@ -48,7 +48,7 @@ cd frontend && npm run generate:api
 Or, against an already-running backend: `npm run generate:api:live`.
 
 **Whenever a backend API change lands, regenerate the client in the same branch** (root
-`CLAUDE.md`, API Contract) — a breaking change becomes a TypeScript compile error here, not a
+`AGENTS.md`, API Contract) — a breaking change becomes a TypeScript compile error here, not a
 runtime surprise for a user. `frontend/api/` is never hand-edited; if the generated output looks
 wrong, the fix belongs in the backend's API Platform resource metadata or in
 `scripts/generate-api.mjs`'s generator config.

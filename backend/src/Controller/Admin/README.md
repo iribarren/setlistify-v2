@@ -8,4 +8,4 @@ CRUD controllers live, on a separate session-based, 2FA-gated firewall from the 
 (`docs/architecture.md` §9).
 
 **Rule:** nothing in this directory, or its routes, may appear in the public OpenAPI document
-(`CLAUDE.md`, API Contract — "the backoffice is not part of the contract").
+(`AGENTS.md`, API Contract — "the backoffice is not part of the contract").
