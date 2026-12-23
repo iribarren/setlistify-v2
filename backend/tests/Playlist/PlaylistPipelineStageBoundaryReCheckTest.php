@@ -64,6 +64,7 @@ final class PlaylistPipelineStageBoundaryReCheckTest extends PlaylistPipelineTes
 
         self::getContainer()->get(PreflightStage::class)->run($job);
         $playlist = self::getContainer()->get(SetlistSelectionStage::class)->run($job);
+        self::assertNotNull($playlist);
         self::getContainer()->get(JobStateMachine::class)->enterMatching($job);
         $provider = self::getContainer()->get(StreamingProviderLocator::class)->get($job->getProviderKey());
         $tokens = self::getContainer()->get(StreamingTokenManager::class)->usableTokens($job->getStreamingAccount());
@@ -80,6 +81,7 @@ final class PlaylistPipelineStageBoundaryReCheckTest extends PlaylistPipelineTes
 
         self::getContainer()->get(PreflightStage::class)->run($job);
         $playlist = self::getContainer()->get(SetlistSelectionStage::class)->run($job);
+        self::assertNotNull($playlist);
         self::getContainer()->get(JobStateMachine::class)->enterMatching($job);
         $provider = self::getContainer()->get(StreamingProviderLocator::class)->get($job->getProviderKey());
         $tokens = self::getContainer()->get(StreamingTokenManager::class)->usableTokens($job->getStreamingAccount());

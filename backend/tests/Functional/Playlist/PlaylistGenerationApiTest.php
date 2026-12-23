@@ -292,10 +292,10 @@ final class PlaylistGenerationApiTest extends PlaylistApiTestCase
     }
 
     /** `$concert`/`$job` must have been fetched/created in THIS same container lifetime (no HTTP request since). */
-    private function persistPlaylist(string $email, \App\Entity\Concert $concert, PlaylistGenerationJob $job): \App\Entity\Playlist
+    private function persistPlaylist(string $email, \App\Entity\Concert $concert, PlaylistGenerationJob $job): Playlist
     {
         $now = new \DateTimeImmutable();
-        $playlist = new \App\Entity\Playlist($this->userEntity($email), $concert, $job, TestDoubleStreamingProvider::KEY, 'Test Playlist', $now);
+        $playlist = new Playlist($this->userEntity($email), $concert, $job, TestDoubleStreamingProvider::KEY, 'Test Playlist', $now);
         $this->entityManager()->persist($playlist);
         $this->entityManager()->flush();
 

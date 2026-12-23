@@ -56,11 +56,11 @@ final readonly class MatchingStage
 
     /**
      * @return array<int, list<array<string, mixed>>> the persisted candidates digest for every song
-     *                                                 still in the CHOICE band (i.e. NOT resolved by
-     *                                                 a preference), keyed by `PlaylistTrack::$ordinal`
-     *                                                 — `ReviewStage`'s only source for `pendingChoices`
-     *                                                 (spec 13 §6, D-200): no second search is ever
-     *                                                 issued to rebuild it.
+     *                                                still in the CHOICE band (i.e. NOT resolved by
+     *                                                a preference), keyed by `PlaylistTrack::$ordinal`
+     *                                                — `ReviewStage`'s only source for `pendingChoices`
+     *                                                (spec 13 §6, D-200): no second search is ever
+     *                                                issued to rebuild it.
      */
     public function run(PlaylistGenerationJob $job, Playlist $playlist, StreamingProviderInterface $provider, ProviderTokens $tokens): array
     {
