@@ -157,7 +157,7 @@ final readonly class ConcertReviewPutProcessor implements ProcessorInterface
      * @return array{ConcertReview, bool} the row, and whether THIS call is the one that created it
      *                                    — false means it lost the race and landed as an update
      *                                    (D-228: still a 200, never a 201, from this request's own
-     *                                    point of view).
+     *                                    point of view)
      */
     private function createRaceSafe(Concert $concert, ConcertReviewInput $data, ?Song $highlightSong, \DateTimeImmutable $now): array
     {
@@ -222,17 +222,7 @@ final readonly class ConcertReviewPutProcessor implements ProcessorInterface
             return;
         }
 
-        throw new ValidationException(new ConstraintViolationList([
-            new ConstraintViolation(
-                message: 'You can write about this concert once it has happened.',
-                messageTemplate: null,
-                parameters: [],
-                root: null,
-                propertyPath: '',
-                invalidValue: null,
-                code: 'REVIEW_NOT_YET',
-            ),
-        ]));
+        throw new ValidationException(new ConstraintViolationList([new ConstraintViolation(message: 'You can write about this concert once it has happened.', messageTemplate: null, parameters: [], root: null, propertyPath: '', invalidValue: null, code: 'REVIEW_NOT_YET')]));
     }
 
     /** D-233: a supplied highlight must belong to a Setlist of a band in THIS concert's lineup. */
@@ -248,17 +238,7 @@ final readonly class ConcertReviewPutProcessor implements ProcessorInterface
             return $song;
         }
 
-        throw new ValidationException(new ConstraintViolationList([
-            new ConstraintViolation(
-                message: 'This song is not part of a setlist for a band in this concert\'s lineup.',
-                messageTemplate: null,
-                parameters: [],
-                root: null,
-                propertyPath: 'highlightSongId',
-                invalidValue: $highlightSongId,
-                code: 'HIGHLIGHT_OUT_OF_SCOPE',
-            ),
-        ]));
+        throw new ValidationException(new ConstraintViolationList([new ConstraintViolation(message: 'This song is not part of a setlist for a band in this concert\'s lineup.', messageTemplate: null, parameters: [], root: null, propertyPath: 'highlightSongId', invalidValue: $highlightSongId, code: 'HIGHLIGHT_OUT_OF_SCOPE')]));
     }
 
     private function bandIsInLineup(?int $bandId, Concert $concert): bool

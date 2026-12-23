@@ -32,14 +32,14 @@ final readonly class PlaylistSkeletonBuilder
     }
 
     /**
-     * @param list<array{band: Band, setlist: Setlist, reason: \App\Service\Playlist\Model\SelectionReason}> $selections
-     * @param list<array{0: ReportCode, 1: array<string, mixed>}>                                            $reportEntries additional
-     *                                                                                                                       job-level report
-     *                                                                                                                       entries (e.g.
-     *                                                                                                                       `NO_SETLIST_FOR_BAND`,
-     *                                                                                                                       `BANDS_OMITTED_FOR_LENGTH`)
-     *                                                                                                                       already collected by
-     *                                                                                                                       the caller
+     * @param list<array{band: Band, setlist: Setlist, reason: Model\SelectionReason}> $selections
+     * @param list<array{0: ReportCode, 1: array<string, mixed>}>                      $reportEntries additional
+     *                                                                                                job-level report
+     *                                                                                                entries (e.g.
+     *                                                                                                `NO_SETLIST_FOR_BAND`,
+     *                                                                                                `BANDS_OMITTED_FOR_LENGTH`)
+     *                                                                                                already collected by
+     *                                                                                                the caller
      */
     public function build(PlaylistGenerationJob $job, array $selections, array $reportEntries, \DateTimeImmutable $now): Playlist
     {
@@ -155,10 +155,10 @@ final readonly class PlaylistSkeletonBuilder
     }
 
     /**
-     * @param list<array{band: Band, setlist: Setlist, reason: \App\Service\Playlist\Model\SelectionReason}> $selections
-     * @param list<array{0: ReportCode, 1: array<string, mixed>}>                                            $reportEntries
+     * @param list<array{band: Band, setlist: Setlist, reason: Model\SelectionReason}> $selections
+     * @param list<array{0: ReportCode, 1: array<string, mixed>}>                      $reportEntries
      *
-     * @return array{0: list<array{band: Band, setlist: Setlist, reason: \App\Service\Playlist\Model\SelectionReason}>, 1: array<int, int>}
+     * @return array{0: list<array{band: Band, setlist: Setlist, reason: Model\SelectionReason}>, 1: array<int, int>}
      */
     private function applySongCap(array $selections, array &$reportEntries): array
     {

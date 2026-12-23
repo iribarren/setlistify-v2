@@ -99,8 +99,14 @@ final class SetlistFmBudgetTest extends SetlistIntegrationTestCase
 
     public function testFailsClosedWhenRedisIsUnavailable(): void
     {
+        // Simulates Redis being unreachable (AC-7.6). A client that was never connected falls
+        // back to 127.0.0.1:6379, which is a live Redis on a CI runner, so this one is bound to
+        // a closed port instead: every call then throws wherever the suite runs.
         $brokenRedis = new \Redis();
-        // Never connected — every call throws, simulating Redis being unreachable (AC-7.6).
+        try {
+            $brokenRedis->connect('127.0.0.1', 1, 0.1);
+        } catch (\RedisException) {
+        }
         $budget = new SetlistFmBudget($brokenRedis, $this->clock(), new NullLogger(), ratePerSecond: 2, dailyBudget: 1440, tokenWaitSeconds: 1.0);
 
         $decision = $budget->acquire();

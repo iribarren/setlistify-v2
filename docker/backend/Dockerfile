@@ -20,7 +20,9 @@ FROM ${FRANKENPHP_IMAGE} AS base
 # redis:     the PECL `redis` extension is used for the health-check PING and,
 #            later, the Messenger transport (chosen over Predis for parity
 #            with that future transport — see D-9 in the backend-skeleton spec).
-RUN install-php-extensions pdo_pgsql intl opcache zip redis
+# phpredis is pinned like every other image input: without a version the build takes whatever
+# PECL published last, and 6.4.0 does not compile here (its configure wants php_phpser_api.h).
+RUN install-php-extensions pdo_pgsql intl opcache zip redis-6.3.0
 
 ################################################################################
 # Build stage — production dependencies only (no dev toolchain in this image

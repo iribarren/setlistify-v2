@@ -4,10 +4,18 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { CachedConcert } from "@/lib/concerts";
 import { useReviewPromptCard } from "@/lib/review";
 
+// The prompt only offers a show from the last 30 days, so the fixture's date has to move with the
+// clock: a fixed date makes these tests fail a month after they are written.
+function daysAgo(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
 function concert(overrides: Partial<CachedConcert> = {}): CachedConcert {
   return {
     id: 1,
-    date: "2026-08-20",
+    date: daysAgo(5),
     timezone: "Europe/Madrid",
     status: "past",
     lineup: [],

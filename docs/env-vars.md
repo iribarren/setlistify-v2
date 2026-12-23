@@ -41,6 +41,7 @@ not take the other down. Redirect URIs are registered per environment.
 | `DATABASE_URL` | **yes** | PostgreSQL DSN, contains credentials |
 | `REDIS_URL` | **yes** | Redis DSN — cache, Messenger transport, rate limiter |
 | `MESSENGER_TRANSPORT_DSN` | **yes** | Async transport for playlist build jobs |
+| `LOCK_DSN` | no | Lock store for the setlist refresh, the setlist cache, provider token refresh and playlist builds. `flock` keeps its locks inside one container, so it does not exclude between the backend and the workers: use a shared store, such as a Redis DSN (then it is a secret), wherever several containers or hosts must exclude each other. |
 | `CORS_ALLOW_ORIGIN` | no | Permitted client origins. Never `*` in production. |
 
 ### Authentication

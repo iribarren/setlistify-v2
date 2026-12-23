@@ -89,7 +89,13 @@ final class ProviderRegistryTest extends KernelTestCase
     /** D-105/AC-10.5: fails open to the database, never closed, when Redis is unreachable. */
     public function testFallsBackToTheDatabaseWhenRedisIsUnavailable(): void
     {
-        $brokenRedis = new \Redis(); // never connected — every call throws.
+        // Bound to a closed port so every call throws wherever the suite runs: a client that was
+        // never connected falls back to 127.0.0.1:6379, which is a live Redis on a CI runner.
+        $brokenRedis = new \Redis();
+        try {
+            $brokenRedis->connect('127.0.0.1', 1, 0.1);
+        } catch (\RedisException) {
+        }
         $registry = new ProviderRegistry(
             repository: static::getContainer()->get(ProviderSettingRepository::class),
             redis: $brokenRedis,

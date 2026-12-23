@@ -69,7 +69,6 @@ final class PlaylistCrudControllerTest extends AdminWebTestCase
     private function createPlaylist(): array
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        \assert($em instanceof EntityManagerInterface);
         $now = new \DateTimeImmutable();
         $unique = uniqid('admin-playlist-', true);
 

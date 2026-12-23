@@ -41,7 +41,7 @@ final readonly class ReportStage
         $confidenceCount = 0;
 
         foreach ($tracks as $track) {
-            /** @var PlaylistTrack $track */
+            /* @var PlaylistTrack $track */
             match ($track->getOutcome()) {
                 TrackOutcome::Matched => $matched++,
                 TrackOutcome::MatchedLowConfidence => $lowConfidence++,
@@ -65,7 +65,7 @@ final readonly class ReportStage
             ? max(0, ($now->getTimestamp() - $startedAt->getTimestamp()) * 1000 - $job->getBlockedMs())
             : null;
 
-        $resultKind = $matched + $lowConfidence === 0
+        $resultKind = 0 === $matched + $lowConfidence
             ? ResultKind::NoTracksMatched
             : ($notFound + $skipped + $regionRestricted > 0 ? ResultKind::Partial : ResultKind::Complete);
 

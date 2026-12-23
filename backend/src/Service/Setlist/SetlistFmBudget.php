@@ -28,10 +28,10 @@ final class SetlistFmBudget
     private const float TOKEN_POLL_INTERVAL_SECONDS = 0.05;
 
     /**
-     * @param (\Closure(): float)|null   $currentTimestamp seam for deterministic tests of the rate-token
-     *                                                      loop; defaults to the real wall clock (`microtime(true)`)
-     * @param (\Closure(float): void)|null $sleep           seam for deterministic tests of the rate-token
-     *                                                      loop; defaults to a real `usleep()`
+     * @param (\Closure(): float)|null     $currentTimestamp seam for deterministic tests of the rate-token
+     *                                                       loop; defaults to the real wall clock (`microtime(true)`)
+     * @param (\Closure(float): void)|null $sleep            seam for deterministic tests of the rate-token
+     *                                                       loop; defaults to a real `usleep()`
      */
     public function __construct(
         private readonly \Redis $redis,

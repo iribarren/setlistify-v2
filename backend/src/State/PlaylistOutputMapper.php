@@ -47,7 +47,7 @@ final readonly class PlaylistOutputMapper
         /** @var array<string, SourceSetlistOutput> $sourceSetlistsByKey */
         $sourceSetlistsByKey = [];
         foreach ($playlist->getTracks() as $track) {
-            /** @var PlaylistTrack $track */
+            /* @var PlaylistTrack $track */
             $tracks[] = new PlaylistTrackOutput(
                 ordinal: $track->getOrdinal(),
                 sourcePosition: $track->getSourcePosition(),

@@ -303,8 +303,10 @@ final class SetlistRefreshCoordinator
             return null;
         }
 
-        /** @var array<string, mixed> $decoded */
-        return SetlistRefreshRecord::fromArray($decoded);
+        /** @var array<string, mixed> $data */
+        $data = $decoded;
+
+        return SetlistRefreshRecord::fromArray($data);
     }
 
     private function writeRecord(SetlistRefreshRecord $record): void
