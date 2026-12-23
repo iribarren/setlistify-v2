@@ -42,4 +42,28 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
-echo "OK: every variable documented in $ENV_VARS_DOC is present in .env.example."
+# The dev stack and CI take the backend's whole environment from its example file, and dotenv is
+# disabled, so a variable the configuration reads but the file does not define breaks the app at
+# the first request. A reference through the `default:` processor is optional and is skipped.
+referenced=$(
+  {
+    grep -rhoE "%env\\([a-z_:]*[A-Z][A-Z0-9_]*\\)%" backend/config backend/src --include='*.yaml' --include='*.php' \
+      | grep -vE "\\(([a-z_]+:)*default:" \
+      | sed -E 's/.*[(:]([A-Z][A-Z0-9_]*)\)%$/\1/'
+    # Attribute form, as in #[Autowire(env: 'NAME')]. No match is fine.
+    grep -rhoE "env: '[A-Z][A-Z0-9_]*'" backend/src --include='*.php' \
+      | sed -E "s/env: '([A-Z][A-Z0-9_]*)'/\\1/" || true
+  } | sort -u
+)
+
+backend_provided=$(grep -hE '^[A-Z][A-Z0-9_]*=' "$BACKEND_EXAMPLE" | sed -E 's/=.*$//' | sort -u)
+
+unprovided=$(comm -23 <(echo "$referenced") <(echo "$backend_provided"))
+
+if [ -n "$unprovided" ]; then
+  echo "The backend reads these variables, but $BACKEND_EXAMPLE does not define them:" >&2
+  echo "$unprovided" >&2
+  exit 1
+fi
+
+echo "OK: every documented variable is in an example file, and every variable the backend reads is in $BACKEND_EXAMPLE."
